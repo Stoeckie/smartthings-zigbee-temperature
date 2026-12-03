@@ -1,0 +1,6 @@
+zigbeeManufacturer:
+  - id: "SONOFF/SNZB-02LD"
+    deviceLabel: SONOFF Temperature Probe
+    manufacturer: SONOFF
+    model: SNZB-02LD
+    deviceProfileName: stoeckie-temp-battery

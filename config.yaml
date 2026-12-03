@@ -1,0 +1,6 @@
+name: "Stoeckie Zigbee Temperature"
+packageKey: "stoeckie-zigbee-temp"
+description: "Zigbee temperature sensors the stock drivers have no fingerprint for (SONOFF SNZB-02LD with probe): temperature and battery"
+vendorSupportInformation: "https://github.com/Stoeckie"
+permissions:
+  zigbee: {}
