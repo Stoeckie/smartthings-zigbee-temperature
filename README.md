@@ -20,3 +20,15 @@ A sensor that already joined as "Zigbee Thing" does not have to be paired again:
 On start and on pairing the driver logs the names the sensor reports: `[ztemp] <label>: manufacturer "..." model "..."`. With those two a fingerprint is one entry in `fingerprints.yaml`.
 
 Tested 3-12-2026 with two SNZB-02LD on a SmartThings hub v2.
+
+## Reporting settings (build 2026-12-05a)
+
+Two settings per device:
+
+* **Report after (degrees)**: send a value after this change (0.1 to 5, default 0.3).
+* **Report at least every (seconds)**: also send a value after this time without change (60 to 3600, default 600).
+
+On a hot water pipe the temperature hardly changes while water flows, so with the defaults the probe may stay
+silent for up to 10 minutes and the moment the flow stops is unknown. With 0.1 degrees and 60 seconds the end of a
+flow shows within about a minute. The probe takes new settings at its next check-in with the hub. Shorter
+intervals use more battery.

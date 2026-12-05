@@ -13,3 +13,21 @@ components:
 preferences:
   - preferenceId: tempOffset
     explicit: true
+  - name: reportChange
+    title: "Report after (degrees)"
+    description: "Send a value when the temperature changed this much (0.1 to 5, default 0.3)"
+    required: false
+    preferenceType: number
+    definition:
+      minimum: 0.1
+      maximum: 5
+      default: 0.3
+  - name: maxInterval
+    title: "Report at least every (seconds)"
+    description: "Also send a value after this time without change (60 to 3600, default 600). Shorter costs battery."
+    required: false
+    preferenceType: integer
+    definition:
+      minimum: 60
+      maximum: 3600
+      default: 600

@@ -9,11 +9,22 @@ local defaults = require "st.zigbee.defaults"
 local data_types = require "st.zigbee.data_types"
 local log = require "log"
 
-local BUILD = "2026-12-03a"
+local BUILD = "2026-12-05a"
+
+local zcl_clusters = require "st.zigbee.zcl.clusters"
 
 -- A probe on a heating pipe changes fast: report after 0.3 degrees, at most every 30 s, at least every 10 minutes.
-local TEMPERATURE = { cluster = 0x0402, attribute = 0x0000, minimum_interval = 30, maximum_interval = 600,
-  data_type = data_types.Int16, reportable_change = 30 }
+-- Both can be changed per device (settings reportChange and maxInterval): a probe on a hot water pipe that must
+-- show when the water stops needs a report on a plateau too (e.g. 0.1 degrees and 60 s), at some battery cost.
+local function reporting(device)
+  local prefs = device.preferences or {}
+  local change = tonumber(prefs.reportChange) or 0.3
+  local max = math.floor(tonumber(prefs.maxInterval) or 600)
+  if change < 0.1 then change = 0.1 elseif change > 5 then change = 5 end
+  if max < 60 then max = 60 elseif max > 3600 then max = 3600 end
+  return { cluster = 0x0402, attribute = 0x0000, minimum_interval = 30, maximum_interval = max,
+    data_type = data_types.Int16, reportable_change = math.floor(change * 100 + 0.5) }
+end
 
 -- which sensor is this: needed to give another model its own fingerprint
 local function who(device)
@@ -25,8 +36,25 @@ end
 
 local function init(_, device)
   who(device)
-  pcall(function() device:add_configured_attribute(TEMPERATURE) end)
-  pcall(function() device:add_monitored_attribute(TEMPERATURE) end)
+  local r = reporting(device)
+  pcall(function() device:add_configured_attribute(r) end)
+  pcall(function() device:add_monitored_attribute(r) end)
+end
+
+-- new reporting settings: tell the probe (it takes them at its next check-in with the hub)
+local function info_changed(_, device, _, args)
+  local old = args and args.old_st_store and args.old_st_store.preferences or {}
+  local prefs = device.preferences or {}
+  if old.reportChange == prefs.reportChange and old.maxInterval == prefs.maxInterval then return end
+  local r = reporting(device)
+  pcall(function() device:add_configured_attribute(r) end)
+  pcall(function() device:add_monitored_attribute(r) end)
+  local ok, err = pcall(function()
+    device:send(zcl_clusters.TemperatureMeasurement.attributes.MeasuredValue:configure_reporting(device,
+      r.minimum_interval, r.maximum_interval, r.reportable_change))
+  end)
+  log.info(string.format("[ztemp] %s: report after %.1f degrees, at least every %d s%s", tostring(device.label),
+    r.reportable_change / 100, r.maximum_interval, ok and "" or (" (failed: " .. tostring(err) .. ")")))
 end
 
 local function fresh(_, device)
@@ -37,7 +65,8 @@ end
 
 local template = {
   supported_capabilities = { capabilities.temperatureMeasurement, capabilities.battery, capabilities.refresh },
-  lifecycle_handlers = { init = init, added = fresh, doConfigure = fresh, driverSwitched = fresh },
+  lifecycle_handlers = { init = init, added = fresh, doConfigure = fresh, driverSwitched = fresh,
+    infoChanged = info_changed },
 }
 defaults.register_for_default_handlers(template, template.supported_capabilities)
 
