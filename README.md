@@ -21,14 +21,18 @@ On start and on pairing the driver logs the names the sensor reports: `[ztemp] <
 
 Tested 3-12-2026 with two SNZB-02LD on a SmartThings hub v2.
 
-## Reporting settings (build 2026-12-05a)
+## Reporting settings (build 2026-12-05c)
 
-Two settings per device:
+Three settings per device:
 
 * **Report after (degrees)**: send a value after this change (0.1 to 5, default 0.3).
+* **Report at most every (seconds)**: shortest time between two values (5 to 300, default 30).
 * **Report at least every (seconds)**: also send a value after this time without change (60 to 3600, default 600).
 
 On a hot water pipe the temperature hardly changes while water flows, so with the defaults the probe may stay
 silent for up to 10 minutes and the moment the flow stops is unknown. With 0.1 degrees and 60 seconds the end of a
-flow shows within about a minute. The probe takes new settings at its next check-in with the hub. Shorter
-intervals use more battery.
+flow shows within about a minute. Shorter intervals use more battery.
+
+The probe is a sleepy device: it only listens for a moment after it sent a value. The driver therefore sends new
+settings right after the next value of the probe and repeats that until the probe confirms them (the hub log shows
+"reporting settings confirmed by the probe").

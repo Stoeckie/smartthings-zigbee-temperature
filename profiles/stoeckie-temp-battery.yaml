@@ -22,6 +22,15 @@ preferences:
       minimum: 0.1
       maximum: 5
       default: 0.3
+  - name: minInterval
+    title: "Report at most every (seconds)"
+    description: "Shortest time between two values (5 to 300, default 30). Shorter shows the end of a flow sooner, costs battery."
+    required: false
+    preferenceType: integer
+    definition:
+      minimum: 5
+      maximum: 300
+      default: 30
   - name: maxInterval
     title: "Report at least every (seconds)"
     description: "Also send a value after this time without change (60 to 3600, default 600). Shorter costs battery."
